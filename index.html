@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AMBER PANTOGRAPH — Prehistoric Blueprint Arcade</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Ambient Background Particles -->
+    <div class="bg-cavern-glow" aria-hidden="true"></div>
+
+    <!-- MAIN MENU -->
+    <section id="screen-menu" class="screen active" aria-label="Main Menu">
+      <div class="menu-card">
+        <div class="logo-badge">ANCIENT MECHANISM ARCHIVE</div>
+        <h1 class="game-logo">
+          <span class="logo-amber">AMBER</span>
+          <span class="logo-pantograph">PANTOGRAPH</span>
+        </h1>
+        <p class="tagline">Scale miniature blueprints onto fossilized cavern walls. Master the linkage. Survive the resin.</p>
+
+        <div class="menu-actions">
+          <button id="btn-play" class="btn btn-primary btn-lg">
+            <span class="btn-icon">▶</span> Play Game
+          </button>
+          <button id="btn-levels" class="btn btn-secondary">
+            <span class="btn-icon">◈</span> Level Selection
+          </button>
+          <button id="btn-howto" class="btn btn-secondary">
+            <span class="btn-icon">?</span> How to Play
+          </button>
+          <button id="btn-settings" class="btn btn-secondary">
+            <span class="btn-icon">⚙</span> Settings
+          </button>
+        </div>
+
+        <div class="menu-footer">
+          <button id="btn-menu-sound" class="btn btn-ghost" title="Toggle Sound">
+            <span id="menu-sound-icon">🔊</span> Sound: <span id="menu-sound-label">ON</span>
+          </button>
+          <span class="version-tag">8 Levels • HTML5 Canvas</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL SELECTION -->
+    <section id="screen-levels" class="screen" aria-label="Level Selection">
+      <div class="panel-card panel-wide">
+        <div class="panel-header">
+          <h2>Cavern Chambers — Select Level</h2>
+          <button id="btn-levels-back" class="btn btn-ghost">← Back</button>
+        </div>
+        <div id="level-grid" class="level-grid"></div>
+      </div>
+    </section>
+
+    <!-- HOW TO PLAY -->
+    <section id="screen-howto" class="screen" aria-label="How to Play">
+      <div class="panel-card panel-wide">
+        <div class="panel-header">
+          <h2>How to Operate the Amber Pantograph</h2>
+          <button id="btn-howto-back" class="btn btn-ghost">← Back</button>
+        </div>
+        <div class="howto-grid">
+          <div class="howto-item">
+            <div class="howto-badge">1</div>
+            <h3>Move &amp; Scale</h3>
+            <p>Control the <strong>Miniature Stylus</strong> inside the left Blueprint Pad using <strong>WASD / Arrow Keys</strong> or by <strong>Clicking &amp; Dragging</strong>. The connected pantograph linkage scales your movement onto the <strong>Giant Cavern Wall</strong>.</p>
+          </div>
+          <div class="howto-item">
+            <div class="howto-badge">2</div>
+            <h3>Activate &amp; Trace</h3>
+            <p>Hold <strong>Space</strong> (or click/hold the <strong>ACTIVATE</strong> button) while moving along the glowing <strong>Electric Blue</strong> blueprint paths to engrave them. Press <strong>E</strong> to toggle continuous tracing lock.</p>
+          </div>
+          <div class="howto-item">
+            <div class="howto-badge">3</div>
+            <h3>Conveyor Reversal</h3>
+            <p>Conveyor belts push your stylus when you cross them. Every <strong>3rd successful activation</strong> automatically reverses all adjacent conveyor directions!</p>
+          </div>
+          <div class="howto-item">
+            <div class="howto-badge">4</div>
+            <h3>Avoid Hardening Resin</h3>
+            <p>Watch out for falling and hardened <strong>Amber Resin</strong> drips and moving mechanical obstacles. Taking hits costs health and lowers accuracy.</p>
+          </div>
+        </div>
+        <div class="controls-legend-box">
+          <strong>Keyboard:</strong> WASD / Arrows = Move • Space = Activate / Trace • E = Toggle Lock • R = Restart • Esc = Pause
+          <br />
+          <strong>Mouse:</strong> Drag Control Point = Move • Hold Activate Button / Right-Click = Trace
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="screen-settings" class="screen" aria-label="Settings">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2>Mechanism Settings</h2>
+          <button id="btn-settings-back" class="btn btn-ghost">← Back</button>
+        </div>
+        <div class="settings-list">
+          <label class="setting-row">
+            <span>Sound Effects &amp; Music</span>
+            <input type="checkbox" id="setting-sound" checked />
+          </label>
+          <label class="setting-row">
+            <span>Ambient Cavern Drone</span>
+            <input type="checkbox" id="setting-music" checked />
+          </label>
+          <label class="setting-row">
+            <span>Show Linkage Coordinates</span>
+            <input type="checkbox" id="setting-coords" checked />
+          </label>
+          <div class="setting-row setting-danger">
+            <span>Reset Saved Progress</span>
+            <button id="btn-reset-progress" class="btn btn-danger btn-sm">Reset All</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAMEPLAY SCREEN -->
+    <section id="screen-game" class="screen" aria-label="Gameplay">
+      <!-- Top HUD -->
+      <header class="hud-bar">
+        <div class="hud-group">
+          <div class="hud-pill hud-level">
+            <span class="hud-label">LEVEL</span>
+            <span id="hud-level-num" class="hud-value">1 / 8</span>
+          </div>
+          <div class="hud-title-wrap">
+            <div id="hud-level-title" class="hud-level-name">THE FIRST LINKAGE</div>
+            <div id="hud-scale-badge" class="hud-sub">SCALE 1.8x</div>
+          </div>
+        </div>
+
+        <div class="hud-group hud-center">
+          <div class="hud-stat">
+            <span class="hud-label">BLUEPRINT</span>
+            <div class="progress-track">
+              <div id="hud-progress-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <span id="hud-progress-pct" class="hud-value">0%</span>
+          </div>
+
+          <div class="hud-stat">
+            <span class="hud-label">ACTIVATIONS</span>
+            <span id="hud-activations" class="hud-value">0</span>
+            <div id="hud-reversal-pips" class="reversal-pips" title="Every 3rd activation reverses conveyors">
+              <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+            </div>
+          </div>
+
+          <div class="hud-stat">
+            <span class="hud-label">CONVEYORS</span>
+            <span id="hud-conveyor-dir" class="hud-value conveyor-badge">▶ FWD</span>
+          </div>
+        </div>
+
+        <div class="hud-group">
+          <div class="hud-stat">
+            <span class="hud-label">HEALTH</span>
+            <div id="hud-health" class="health-pips"></div>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">TIME</span>
+            <span id="hud-timer" class="hud-value mono">00:00</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">SCORE</span>
+            <span id="hud-score" class="hud-value mono">0</span>
+          </div>
+          <div class="hud-buttons">
+            <button id="btn-hud-sound" class="btn btn-icon-only" title="Toggle Sound">🔊</button>
+            <button id="btn-hud-restart" class="btn btn-icon-only" title="Restart (R)">↻</button>
+            <button id="btn-hud-pause" class="btn btn-icon-only" title="Pause (Esc)">⏸</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Canvas Stage -->
+      <main class="canvas-stage">
+        <canvas id="game-canvas" width="1200" height="660"></canvas>
+
+        <!-- Tutorial / Level Toast -->
+        <div id="tutorial-banner" class="tutorial-banner hidden"></div>
+        <div id="event-toast" class="event-toast hidden"></div>
+
+        <!-- Pause Overlay -->
+        <div id="overlay-pause" class="overlay hidden">
+          <div class="overlay-card">
+            <h2>MECHANISM PAUSED</h2>
+            <p class="overlay-sub">Take a breath in the amber cavern.</p>
+            <div class="overlay-actions">
+              <button id="btn-resume" class="btn btn-primary">Resume</button>
+              <button id="btn-pause-restart" class="btn btn-secondary">Restart Level</button>
+              <button id="btn-pause-menu" class="btn btn-ghost">Main Menu</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Level Complete Overlay -->
+        <div id="overlay-complete" class="overlay hidden">
+          <div class="overlay-card overlay-victory">
+            <div class="overlay-badge">CHAMBER ENGRAVED</div>
+            <h2 id="complete-title">LEVEL COMPLETE!</h2>
+            <div class="stats-grid">
+              <div class="stat-box">
+                <span class="stat-label">SCORE</span>
+                <span id="complete-score" class="stat-num">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">ACCURACY</span>
+                <span id="complete-accuracy" class="stat-num">100%</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">TIME</span>
+                <span id="complete-time" class="stat-num">00:00</span>
+              </div>
+            </div>
+            <div class="overlay-actions">
+              <button id="btn-next-level" class="btn btn-primary">Next Level →</button>
+              <button id="btn-replay-level" class="btn btn-secondary">Replay</button>
+              <button id="btn-complete-menu" class="btn btn-ghost">Main Menu</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div id="overlay-gameover" class="overlay hidden">
+          <div class="overlay-card overlay-fail">
+            <div class="overlay-badge fail">LINKAGE SHATTERED</div>
+            <h2>GAME OVER</h2>
+            <p id="gameover-reason" class="overlay-sub">Engulfed by hardening amber resin.</p>
+            <div class="overlay-actions">
+              <button id="btn-retry" class="btn btn-primary">Retry Level</button>
+              <button id="btn-gameover-menu" class="btn btn-ghost">Main Menu</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Final Victory Overlay (All 8 Levels) -->
+        <div id="overlay-final" class="overlay hidden">
+          <div class="overlay-card overlay-master">
+            <div class="overlay-badge master">ANCIENT CAVERN AWAKENED</div>
+            <h2>AMBER PANTOGRAPH MASTERED!</h2>
+            <p class="overlay-sub">All 8 fossilized blueprint chambers have been engraved onto the Great Cavern Wall.</p>
+            <div class="stats-grid">
+              <div class="stat-box">
+                <span class="stat-label">FINAL SCORE</span>
+                <span id="final-score" class="stat-num">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">TOTAL TIME</span>
+                <span id="final-time" class="stat-num">00:00</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">LEVELS</span>
+                <span class="stat-num">8 / 8</span>
+              </div>
+            </div>
+            <div class="overlay-actions">
+              <button id="btn-play-again" class="btn btn-primary btn-lg">Play Again</button>
+              <button id="btn-final-menu" class="btn btn-secondary">Main Menu</button>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Bottom Controls Bar -->
+      <footer class="controls-bar">
+        <div class="controls-hints">
+          <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> or <kbd>Drag</kbd> Move</span>
+          <span><kbd>Space</kbd> Activate</span>
+          <span><kbd>E</kbd> Lock Trace</span>
+          <span><kbd>R</kbd> Restart</span>
+          <span><kbd>Esc</kbd> Pause</span>
+        </div>
+        <div class="controls-interactive">
+          <button id="btn-lock-trace" class="btn btn-secondary btn-sm" title="Toggle continuous tracing (E)">
+            🔒 Trace Lock: <span id="lock-state-label">OFF</span>
+          </button>
+          <button id="btn-activate" class="btn btn-activate" title="Hold or click to activate pantograph (Space)">
+            ⚡ ACTIVATE PANTOGRAPH
+          </button>
+        </div>
+      </footer>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
